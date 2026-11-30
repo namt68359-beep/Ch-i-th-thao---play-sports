@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chơi thể thao</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800;900&display=swap">
+<style>
+/* VOICE: lively sports-day classroom, clear and encouraging
+   IDEA: a running track and scoreboard — lanes, lane numbers, a score panel
+   PICTURE: the flashcard deck itself, set on a track band with white lane lines
+   COLOUR and TYPE: track red #c8452c, field green #1f7a4a, chalk white; Be Vietnam Pro (full Vietnamese diacritics)
+   LAYOUT: track header, lane tabs, one working column (cards / quiz / reading) up to 860px */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf8f3,#14110f);--ink:light-dark(#1d1a17,#f3eee8);--mute:light-dark(#6b625a,#b5aaa0);
+--card:light-dark(#ffffff,#211c19);--line:light-dark(#e6ddd2,#3a322c);
+--track:#c8452c;--trackD:#9e3420;--field:light-dark(#1f7a4a,#3fae74);--fieldBg:light-dark(#e5f3ea,#16301f);
+--bad:light-dark(#b3261e,#ff8a80);--badBg:light-dark(#fdeceb,#3a1a18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #f4b740;outline-offset:2px}
+.hero{background:var(--track);color:#fff;padding:clamp(22px,4vw,44px) max(5vw,16px) 0;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 46px,rgba(255,255,255,.55) 46px 49px);opacity:.35;pointer-events:none}
+.hero .in{max-width:860px;margin:0 auto;position:relative}
+.brand{font-size:13px;font-weight:500;opacity:.9;letter-spacing:.02em}
+h1{font-size:clamp(36px,7vw,58px);line-height:1.02;font-weight:900;margin:6px 0 2px;text-wrap:balance}
+.sub{font-size:18px;opacity:.92;margin:0 0 18px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{background:rgba(0,0,0,.18);color:#fff;border:0;border-radius:10px 10px 0 0;padding:12px 18px;min-height:48px;font-weight:700;display:flex;gap:10px;align-items:center}
+.tab b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid #fff;font-size:13px}
+.tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tab[aria-selected=true] b{border-color:var(--track);color:var(--track)}
+main{max-width:860px;margin:0 auto;padding:clamp(20px,3vw,36px) max(4vw,16px) 40px}
+section[hidden]{display:none}
+h2{font-size:26px;line-height:1.15;margin:0 0 6px}
+.lead{color:var(--mute);margin:0 0 18px}
+/* flashcards */
+.deck{perspective:1200px}
+.fc{position:relative;height:300px;border:0;background:none;padding:0;width:100%;display:block}
+.fc .f,.fc .b{position:absolute;inset:0;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px;text-align:center;backface-visibility:hidden;transition:transform .5s;border:2px solid var(--line);background:var(--card);box-shadow:0 10px 0 -2px var(--line)}
+.fc .b{transform:rotateY(180deg);background:var(--fieldBg);border-color:var(--field)}
+.fc.on .f{transform:rotateY(180deg)}.fc.on .b{transform:rotateY(360deg)}
+.lane{position:absolute;top:14px;left:16px;font-weight:800;color:var(--track);font-size:14px}
+.wt{position:absolute;top:14px;right:16px;font-size:13px;color:var(--mute)}
+.vw{font-size:clamp(34px,7vw,50px);font-weight:800;line-height:1.1}
+.hint{font-size:13px;color:var(--mute);margin-top:14px}
+.en{font-size:30px;font-weight:800;color:var(--field)}
+.ex{margin-top:12px;font-size:17px}.ex i{display:block;color:var(--mute);font-size:15px}
+.ctrl{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.btn{border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:10px 20px;min-height:46px;font-weight:700}
+.btn.pri{background:var(--track);border-color:var(--track);color:#fff}
+.btn.go{background:var(--field);border-color:var(--field);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.count{font-weight:700;min-width:70px;text-align:center}
+.list{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;text-align:left;color:var(--ink);min-height:44px}
+.chip span{display:block;font-size:13px;color:var(--mute)}
+/* quiz */
+.q{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.qn{font-weight:800;color:var(--track);font-size:14px}
+.qt{font-size:19px;font-weight:600;margin:4px 0 12px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opt{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:12px;padding:10px 12px;min-height:48px;text-align:left;font-weight:500}
+.opt.sel{border-color:var(--ink);background:light-dark(#f1ebe3,#2c2521)}
+.opt.ok{border-color:var(--field);background:var(--fieldBg)}
+.opt.no{border-color:var(--bad);background:var(--badBg)}
+.qa{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.fb{margin-top:12px;border-radius:12px;padding:12px 14px;background:var(--fieldBg);border-left:5px solid var(--field)}
+.fb.wrong{background:var(--badBg);border-left-color:var(--bad)}
+.fb .v{font-weight:700;font-size:17px}
+.fb .t{color:var(--mute);font-style:italic}
+.fb .x{margin-top:6px;font-size:15px}
+.fb .x b{color:var(--field)}
+.score{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);margin-bottom:16px;flex-wrap:wrap}
+.board{background:#1d1a17;color:#ffd34d;font-weight:800;border-radius:8px;padding:6px 14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.passage{background:var(--card);border:2px solid var(--field);border-radius:16px;padding:20px;font-size:18px;line-height:1.75;margin-bottom:10px}
+.passage .tr{display:none;font-size:15px;color:var(--mute);border-top:1px dashed var(--line);margin-top:12px;padding-top:10px;line-height:1.6}
+.passage.showEn .tr{display:block}
+mark{background:light-dark(#fff1b8,#5a4a12);color:inherit;border-radius:4px;padding:0 2px}
+footer{text-align:center;font-size:13px;color:var(--mute);padding:10px 16px 30px}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}.fc{height:330px}.tab{padding:10px 12px;font-size:15px}}
+@media(prefers-reduced-motion:reduce){.fc .f,.fc .b{transition:none}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="in">
+  <div class="brand">Learn Vietnamese with Hà</div>
+  <h1>CHƠI THỂ THAO</h1>
+  <p class="sub">Play sports</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-vocab" aria-selected="true" data-s="vocab"><b>1</b>Từ vựng</button>
+    <button class="tab" role="tab" id="t-quiz" aria-selected="false" data-s="quiz"><b>2</b>Chọn đáp án đúng</button>
+    <button class="tab" role="tab" id="t-read" aria-selected="false" data-s="read"><b>3</b>Đọc hiểu</button>
+  </div>
+</div></header>
+
+<main>
+<section id="vocab">
+  <h2>Học từ bằng flashcard</h2>
+  <p class="lead">Learn new words with flashcards. Tap the card to see the meaning.</p>
+  <div class="deck"><button class="fc" id="fc" aria-label="Flip card"></button></div>
+  <div class="ctrl">
+    <button class="btn" id="prev">← Trước</button>
+    <span class="count" id="cnt"></span>
+    <button class="btn" id="next">Sau →</button>
+    <button class="btn pri" id="say">🔊 Nghe</button>
+    <button class="btn" id="shuf">Trộn thẻ</button>
+  </div>
+  <div class="list" id="list"></div>
+</section>
+
+<section id="quiz" hidden>
+  <h2>Bài tập 1: Chọn đáp án đúng</h2>
+  <p class="lead">Choose the correct answer, then press Check.</p>
+  <div class="score"><span>Learn Vietnamese with Hà</span><span class="board" id="s1">0 / 0</span></div>
+  <div id="qs1"></div>
+  <div class="ctrl"><button class="btn" id="r1">Làm lại · Try again</button></div>
+</section>
+
+<section id="read" hidden>
+  <h2>Bài tập 2: Đọc và trả lời câu hỏi</h2>
+  <p class="lead">Read the text and answer the questions.</p>
+  <div class="passage" id="pass">
+    <div>Tôi là Alex. Vào sáng thứ bảy, tôi thường thức dậy sớm và đi <mark>tập gym</mark> với bạn. Chúng tôi tập gym khoảng một giờ, sau đó tôi thường đi <mark>bơi</mark> để <mark>thư giãn</mark>. Hà là bạn thân của tôi. Anh ấy không thích bơi nhưng rất thích <mark>chạy bộ</mark>. Hà có <mark>thói quen</mark> chạy bộ quanh <mark>công viên</mark> vào mỗi sáng. Sau khi <mark>tập thể dục</mark>, chúng tôi thường đi ăn sáng. Tôi thích ăn phở bò và anh ấy <mark>cũng vậy</mark>. Tôi thường uống cà phê <mark>còn</mark> anh ấy thường uống trà đá.</div>
+    <div class="tr">I am Alex. On Saturday mornings, I usually get up early and go to the gym with a friend. We work out for about an hour, then I usually go swimming to relax. Hà is my close friend. He doesn't like swimming but really likes running. Hà has a habit of running around the park every morning. After exercising, we usually go out for breakfast. I like to eat beef phở and so does he. I usually drink coffee, while he usually drinks iced tea.</div>
+  </div>
+  <div class="ctrl" style="justify-content:flex-start;margin:0 0 18px"><button class="btn" id="enT">Xem bản dịch · Show English</button></div>
+  <div class="score"><span>Learn Vietnamese with Hà</span><span class="board" id="s2">0 / 0</span></div>
+  <div id="qs2"></div>
+  <div class="ctrl"><button class="btn" id="r2">Làm lại · Try again</button></div>
+</section>
+</main>
+<footer>Learn Vietnamese with Hà</footer>
+
+<script>
+{
+const V=[
+["thể thao","sport(s)","danh từ · noun","Tôi thích chơi thể thao.","I like playing sports."],
+["môn thể thao","a sport (kind of sport)","danh từ · noun","Anh thích chơi môn thể thao nào?","Which sport do you like to play?"],
+["chơi thể thao","to play sports","động từ · verb","Cuối tuần, em thường chơi thể thao.","On weekends, I usually play sports."],
+["nổi tiếng","famous","tính từ · adjective","Messi là cầu thủ bóng đá rất nổi tiếng.","Messi is a very famous football player."],
+["phổ biến","popular, common","tính từ · adjective","Bóng đá là môn thể thao phổ biến ở Việt Nam.","Football is a popular sport in Vietnam."],
+["chạy bộ","running; to run (jog)","động từ, danh từ · verb, noun","Hà thích chạy bộ vào buổi sáng.","Hà likes running in the morning."],
+["tập gym","to work out at the gym","động từ, danh từ · verb, noun","Tôi tập gym với bạn.","I work out at the gym with a friend."],
+["đá bóng / bóng đá","to play football / football","động từ / danh từ · verb / noun","Anh ấy thích đá bóng.","He likes playing football."],
+["bơi","to swim; swimming","động từ, danh từ · verb, noun","Tôi đi bơi để thư giãn.","I go swimming to relax."],
+["bóng rổ","basketball","danh từ · noun","Em thích xem bóng rổ.","I like watching basketball."],
+["bóng chuyền","volleyball","danh từ · noun","Họ chơi bóng chuyền ở bãi biển.","They play volleyball on the beach."],
+["cầu lông","badminton","danh từ · noun","Chị ấy thích chơi cầu lông nhất.","She likes playing badminton the most."],
+["tập thể dục","to exercise","động từ · verb","Sau khi tập thể dục, chúng tôi đi ăn sáng.","After exercising, we go out for breakfast."],
+["thư giãn","to relax","động từ · verb","Tôi nghe nhạc để thư giãn.","I listen to music to relax."],
+["thói quen","habit","danh từ · noun","Hà có thói quen chạy bộ mỗi sáng.","Hà has a habit of running every morning."],
+["công viên","park","danh từ · noun","Chúng tôi chạy bộ quanh công viên.","We run around the park."],
+["sức khỏe","health","danh từ · noun","Chạy bộ tốt cho sức khỏe.","Running is good for your health."],
+["và","and (joins words, sentences)","liên từ · conjunction","Anh ấy thích đá bóng và bơi.","He likes playing football and swimming."],
+["còn","and / while (contrast); \"and you?\"","liên từ · conjunction","Tôi uống cà phê còn anh ấy uống trà đá.","I drink coffee, while he drinks iced tea."],
+["cũng vậy","too, also, the same","cụm từ · phrase","A: Anh thích đá bóng. B: Em cũng vậy.","A: I like football. B: Me too."],
+["với","with","giới từ · preposition","Em thường học tiếng Việt với Hà.","I usually study Vietnamese with Hà."]
+];
+const Q1=[
+{q:"Bóng đá là môn thể thao rất ___ ở Việt Nam.",o:["phổ biến","thư giãn","sức khỏe","công viên"],a:0,en:"Football is a very popular sport in Vietnam.",x:"<b>phổ biến</b> = popular, common (many people do it or like it). It is an adjective, so it goes after \"rất\". The other words are a verb (thư giãn) and nouns (sức khỏe, công viên)."},
+{q:"Messi là cầu thủ bóng đá rất ___.",o:["nổi tiếng","sớm","mệt","rẻ"],a:0,en:"Messi is a very famous football player.",x:"<b>nổi tiếng</b> = famous, known by many people. We usually say nổi tiếng for a person or a place; phổ biến is for things many people do or use."},
+{q:"Anh thích chơi ___ thể thao nào?",o:["môn","cái","con","người"],a:0,en:"Which sport do you like to play?",x:"<b>môn</b> is the word used before subjects and sports: môn thể thao, môn bóng đá, môn tiếng Việt. \"cái\" is for objects, \"con\" for animals."},
+{q:"Tôi thích bơi, ___ anh ấy thích chạy bộ.",o:["còn","với","cũng","của"],a:0,en:"I like swimming, while he likes running.",x:"<b>còn</b> shows a contrast between two people: Tôi … còn anh ấy … (I … while he …)."},
+{q:"Tôi thích ăn phở bò và anh ấy ___ vậy.",o:["cũng","còn","với","và"],a:0,en:"I like eating beef phở and so does he.",x:"<b>cũng vậy</b> = too / the same. \"Anh ấy cũng vậy\" = \"He does too\"."},
+{q:"Tôi thường tập gym ___ bạn.",o:["với","còn","cũng","nhưng"],a:0,en:"I usually work out at the gym with a friend.",x:"<b>với</b> = with. Use it to say who you do something with: tập gym với bạn, chạy bộ với mẹ."},
+{q:"Anh ấy không thích bơi ___ rất thích chạy bộ.",o:["nhưng","và","với","cũng"],a:0,en:"He doesn't like swimming but really likes running.",x:"<b>nhưng</b> = but. It joins two opposite ideas: không thích … nhưng rất thích …"},
+{q:"Sau khi làm việc, tôi thường đi bơi để ___.",o:["thư giãn","nổi tiếng","phổ biến","bóng rổ"],a:0,en:"After work, I usually go swimming to relax.",x:"<b>thư giãn</b> = to relax. \"để + verb\" = in order to …: đi bơi để thư giãn."},
+{q:"Chạy bộ tốt cho ___.",o:["sức khỏe","thói quen","môn","bóng chuyền"],a:0,en:"Running is good for your health.",x:"<b>sức khỏe</b> = health. \"tốt cho sức khỏe\" = good for (your) health — a very common phrase."},
+{q:"Môn thể thao này dùng tay và ném bóng vào rổ. Đó là ___.",o:["bóng rổ","bóng đá","bơi","chạy bộ"],a:0,en:"This sport uses your hands and you throw the ball into a basket. It is basketball.",x:"<b>bóng rổ</b> = basketball (bóng = ball, rổ = basket). Bóng đá uses your feet (đá = kick)."},
+{q:"Hà có ___ chạy bộ quanh công viên vào mỗi sáng.",o:["thói quen","môn","công viên","sức khỏe"],a:0,en:"Hà has a habit of running around the park every morning.",x:"<b>thói quen</b> = habit. \"có thói quen + verb\" = to have a habit of doing something."},
+{q:"Cuối tuần em thường tập gym ___ chạy bộ.",o:["và","còn","cũng","vậy"],a:0,en:"On weekends I usually work out at the gym and go running.",x:"<b>và</b> = and. It joins two activities of the same person: tập gym và chạy bộ. \"còn\" would compare two different people."}
+];
+const Q2=[
+{q:"Alex thường làm gì vào sáng thứ bảy?",o:["Thức dậy sớm, đi tập gym với bạn, sau đó đi bơi","Ngủ muộn và xem bóng đá","Chạy bộ quanh công viên với Hà","Đi làm và uống trà đá"],a:0,v:"Alex thường thức dậy sớm, đi tập gym với bạn và sau đó đi bơi để thư giãn.",en:"Alex usually gets up early, goes to the gym with a friend and then goes swimming to relax.",x:"The text says: \"Vào sáng thứ bảy, tôi thường thức dậy sớm và đi tập gym với bạn … sau đó tôi thường đi bơi để thư giãn.\" <b>sau đó</b> = after that."},
+{q:"Hà có thói quen gì vào mỗi sáng?",o:["Chạy bộ quanh công viên","Đi bơi","Tập gym một giờ","Chơi bóng rổ"],a:0,v:"Hà có thói quen chạy bộ quanh công viên vào mỗi sáng.",en:"Hà has a habit of running around the park every morning.",x:"The text says: \"Hà có thói quen chạy bộ quanh công viên vào mỗi sáng.\" <b>quanh</b> = around; <b>mỗi sáng</b> = every morning."},
+{q:"Hà thích môn thể thao nào nhất?",o:["Chạy bộ","Bơi","Tập gym","Bóng đá"],a:0,v:"Hà thích chạy bộ nhất.",en:"Hà likes running the most.",x:"\"Anh ấy không thích bơi nhưng <b>rất thích chạy bộ</b>.\" So Hà's favourite sport is running. <b>nhất</b> = the most."},
+{q:"Sau khi tập thể dục, Alex và Hà thường làm gì?",o:["Đi ăn sáng","Đi ngủ","Đi bơi cùng nhau","Đi làm"],a:0,v:"Sau khi tập thể dục, Alex và Hà thường đi ăn sáng.",en:"After exercising, Alex and Hà usually go out for breakfast.",x:"The text says: \"Sau khi tập thể dục, chúng tôi thường đi ăn sáng.\" <b>sau khi</b> = after; <b>chúng tôi</b> = we (Alex and Hà)."},
+{q:"Hà và Alex có cùng sở thích thể thao không?",o:["Không. Alex thích bơi, còn Hà không thích bơi mà thích chạy bộ.","Có. Cả hai đều thích bơi.","Có. Cả hai đều thích chạy bộ.","Không. Alex thích bóng rổ, còn Hà thích bóng chuyền."],a:0,v:"Không. Alex thích bơi, còn Hà không thích bơi mà thích chạy bộ.",en:"No. Alex likes swimming, while Hà doesn't like swimming but likes running.",x:"Alex goes swimming to relax, but \"Anh ấy (Hà) <b>không thích bơi</b> nhưng rất thích chạy bộ.\" <b>cùng sở thích</b> = the same hobby/interest."},
+{q:"Hà và Alex đều thích uống cà phê, có phải không?",o:["Không phải. Alex uống cà phê, còn Hà uống trà đá.","Đúng. Cả hai đều uống cà phê.","Không phải. Cả hai đều uống trà đá.","Không phải. Alex uống trà đá, còn Hà uống cà phê."],a:0,v:"Không phải. Alex thường uống cà phê, còn Hà thường uống trà đá.",en:"No. Alex usually drinks coffee, while Hà usually drinks iced tea.",x:"\"Tôi thường uống cà phê <b>còn</b> anh ấy thường uống trà đá.\" Here <b>còn</b> shows the two friends drink different things. <b>đều</b> = both."},
+{q:"Alex và Hà đều thích ăn món gì?",o:["Phở bò","Bánh mì","Cơm gà","Bún chả"],a:0,v:"Alex và Hà đều thích ăn phở bò.",en:"Alex and Hà both like eating beef phở.",x:"\"Tôi thích ăn phở bò và anh ấy <b>cũng vậy</b>.\" cũng vậy = too, so both of them like beef phở."}
+];
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* tabs */
+const tabs=[...document.querySelectorAll('.tab')];
+function show(s){tabs.forEach(t=>t.setAttribute('aria-selected',t.dataset.s===s));['vocab','quiz','read'].forEach(id=>$(id).hidden=id!==s);try{history.replaceState(null,'','#'+s)}catch(e){}}
+tabs.forEach(t=>t.addEventListener('click',()=>show(t.dataset.s)));
+const h=(location.hash||'').slice(1);if(['vocab','quiz','read'].includes(h))show(h);
+
+/* flashcards */
+let order=V.map((_,i)=>i),i=0;
+function card(){const v=V[order[i]];const fc=$('fc');fc.classList.remove('on');
+fc.innerHTML=`<div class="f"><span class="lane">Làn ${i+1}</span><span class="wt">${esc(v[2])}</span><div class="vw">${esc(v[0])}</div><div class="hint">Chạm để xem nghĩa · Tap to flip</div></div>
+<div class="b"><span class="lane">Làn ${i+1}</span><div class="vw" style="font-size:24px">${esc(v[0])}</div><div class="en">${esc(v[1])}</div><div class="ex">${esc(v[3])}<i>${esc(v[4])}</i></div></div>`;
+$('cnt').textContent=(i+1)+' / '+V.length;$('prev').disabled=i===0;$('next').disabled=i===V.length-1;}
+$('fc').addEventListener('click',()=>$('fc').classList.toggle('on'));
+$('prev').addEventListener('click',()=>{if(i>0){i--;card()}});
+$('next').addEventListener('click',()=>{if(i<V.length-1){i++;card()}});
+$('shuf').addEventListener('click',()=>{for(let k=order.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[order[k],order[j]]=[order[j],order[k]]}i=0;card()});
+$('say').addEventListener('click',()=>{try{const v=V[order[i]];const u=new SpeechSynthesisUtterance(v[0].replace(' / ',', '));u.lang='vi-VN';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}});
+document.addEventListener('keydown',e=>{if($('vocab').hidden)return;if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click();});
+$('list').innerHTML=V.map((v,k)=>`<button class="chip" data-k="${k}">${esc(v[0])}<span>${esc(v[1])}</span></button>`).join('');
+$('list').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;i=order.indexOf(+b.dataset.k);card();$('fc').scrollIntoView({behavior:'smooth',block:'center'})});
+card();
+
+/* quizzes */
+function quiz(data,box,sc,reset){
+  const st=data.map(()=>({sel:null,done:false,ok:false}));
+  const shuf=data.map(d=>{const p=d.o.map((_,k)=>k);for(let k=p.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[p[k],p[j]]=[p[j],p[k]]}return p});
+  function score(){$(sc).textContent=st.filter(s=>s.ok).length+' / '+data.length+' đúng'}
+  function render(){
+    $(box).innerHTML=data.map((d,n)=>{const s=st[n];
+      const opts=shuf[n].map(k=>{let c='opt';if(s.sel===k)c+=' sel';if(s.done&&k===d.a)c+=' ok';if(s.done&&s.sel===k&&k!==d.a)c+=' no';return `<button class="${c}" data-n="${n}" data-k="${k}" ${s.done?'disabled':''}>${esc(d.o[k])}</button>`}).join('');
+      const full=d.v||d.q.replace('___',d.o[d.a]);
+      const fb=s.done?`<div class="fb ${s.ok?'':'wrong'}"><div>${s.ok?'✓ Đúng rồi! Correct!':'✗ Chưa đúng. Not quite — đáp án: <b>'+esc(d.o[d.a])+'</b>'}</div><div class="v">${esc(full)}</div><div class="t">${esc(d.en)}</div><div class="x">${d.x}</div></div>`:'';
+      return `<div class="q"><div class="qn">Câu ${n+1}</div><div class="qt">${esc(d.q)}</div><div class="opts">${opts}</div><div class="qa"><button class="btn go" data-c="${n}" ${s.done||s.sel===null?'disabled':''}>Check</button></div>${fb}</div>`}).join('');
+    score();}
+  $(box).addEventListener('click',e=>{const o=e.target.closest('.opt');if(o){const n=+o.dataset.n;if(!st[n].done){st[n].sel=+o.dataset.k;render()}return}
+    const c=e.target.closest('[data-c]');if(c){const n=+c.dataset.c;const s=st[n];if(s.sel===null)return;s.done=true;s.ok=s.sel===data[n].a;render()}});
+  $(reset).addEventListener('click',()=>{st.forEach(s=>{s.sel=null;s.done=false;s.ok=false});render();$(box).scrollIntoView({behavior:'smooth'})});
+  render();
+}
+quiz(Q1,'qs1','s1','r1');
+quiz(Q2,'qs2','s2','r2');
+
+$('enT').addEventListener('click',()=>{const p=$('pass');p.classList.toggle('showEn');$('enT').textContent=p.classList.contains('showEn')?'Ẩn bản dịch · Hide English':'Xem bản dịch · Show English'});
+}
+</script>
+</body>
+</html>
